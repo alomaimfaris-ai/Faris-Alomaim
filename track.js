@@ -15,7 +15,7 @@ document.addEventListener('click',e=>{
  if(o){try{localStorage.setItem(OFF,'1')}catch(x){}stop();o.textContent=lang()==='en'?'Turned off':'توقف القياس';o.disabled=true;return}
  if(e.target.closest('#lang'))return send('language_changed',{to:lang()});
  const v=e.target.closest('button[data-v]');if(v)return send('video_opened',{video:v.dataset.v});
- const a=e.target.closest('a[href]');if(!a)return;const h=a.href;
+ const a=e.target.closest('a[href]');if(!a)return;if(a.dataset.cv)return send('cv_opened',{place:a.dataset.cv,lang:lang()});const h=a.href;
  if(h.includes('cal.com/'))return send('booking_clicked',{type:h.split('/').pop()});
  if(h.startsWith('mailto:'))return send('contact_clicked',{channel:'email'});
  if(h.startsWith('tel:'))return send('contact_clicked',{channel:'phone'});

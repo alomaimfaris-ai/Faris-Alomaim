@@ -79,7 +79,7 @@ function passdot(){
 }
 function play(){
  cx&&cx.revert();st.innerHTML='';gsap.set(st,{clearProps:'all'});L=root.lang=='en'?1:0;W=st.clientWidth;H=st.clientHeight;if(!W)return;po=W<=700;
- cx=gsap.context(()=>{tl=gsap.timeline();passdot();const n=el('ln',{},L?'I love hiking, and my personal goal is to climb 7 summits.':'أحب الهايكنج، وهدفي الشخصي أتسلق 7 قمم.','p');tl.from(n,{autoAlpha:0,duration:.5},'-=.4');if(calm)tl.progress(1)});window.PS=tl}
+ cx=gsap.context(()=>{tl=gsap.timeline();passdot();const n=el('ln',{},L?'I love hiking, and my personal goal is to climb 7 summits.':'أحب الهايكنج، وهدفي الشخصي أتسلق 7 قمم.','p');tl.from(n,{autoAlpha:0,duration:.5},'-=.4');const v=el('btn cvb',{},L?'Open my CV':'افتح سيرتي الذاتية','a');v.href='Faris-Alomaim-CV.pdf';v.target='_blank';v.rel='noopener';v.dataset.cv='contact';tl.from(v,{autoAlpha:0,y:20,duration:.4,ease:'back.out(1.6)'},'<');if(calm)tl.progress(1)});window.PS=tl}
 let seen=false;new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!seen){seen=true;play()}if(!v&&!st.offsetWidth)seen=false},{threshold:.35}).observe(st);
 new MutationObserver(()=>seen&&play()).observe(root,{attributes:true,attributeFilter:['lang']});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!=w0){w0=innerWidth;seen&&play()}});
