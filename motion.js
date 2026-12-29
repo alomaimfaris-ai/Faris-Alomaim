@@ -27,14 +27,29 @@ const near=(i,d)=>{for(let n=1;n<=CH.length;n++){const j=(i+d*n+CH.length*n)%CH.
 const nv=document.createElement('nav');nv.id='nv';nv.setAttribute('aria-label','الأقسام Sections');nv.innerHTML=N.map((n,i)=>`<button type="button" data-i="${i}">${T(...n)}</button>`).join('');
 const hop=document.createElement('button');hop.id='hop';hop.type='button';hop.innerHTML='<span class="hx"></span>';window.Metal&&Metal(hop,.9);
 $('main').after(hop,nv);root.classList.add('ch');
+/* شريط الأقسام في الجوال: عجلة دائرية تدور بالإصبع، والقسم الحالي في النص */
+const WH={on:false,o:0,T:0,m:[]};let spun=false;
+function meas(){let p=0;WH.m=[...nv.children].filter(b=>!b.hidden).map(b=>{const w=b.offsetWidth+4,c={b,i:+b.dataset.i,c:p+w/2,w};p+=w;return c});WH.T=p;return WH.m.length&&p>=innerWidth-24+Math.max(...WH.m.map(x=>x.w))}
+const wrap=v=>((v+WH.T/2)%WH.T+WH.T)%WH.T-WH.T/2;
+const turn=()=>{const d=root.dir=='rtl'?-1:1;WH.m.forEach(x=>{x.b.style.transform=`translateX(${(wrap(x.c-WH.o)*d-(x.w-4)/2).toFixed(1)}px)`})};
+const spinTo=(i,t=.55)=>{const x=WH.m.find(x=>x.i==i);if(!x)return;gsap.killTweensOf(WH,'o');const to=WH.o+wrap(x.c-WH.o);calm||!t?(WH.o=to,turn()):gsap.to(WH,{o:to,duration:t,ease:'power3.out',onUpdate:turn})};
+function wheel(now){
+ const on=meas(),first=on&&!WH.on;WH.on=on;nv.classList.toggle('whl',on);
+ if(on){turn();spinTo(cur,first||now===1?0:.55);return}
+ [...nv.children].forEach(b=>b.style.transform='');
+ const b=nv.children[cur],x=b.getBoundingClientRect(),n=nv.getBoundingClientRect();nv.scrollBy({left:x.left+x.width/2-n.left-n.width/2,behavior:calm?'auto':'smooth'});
+}
+// دورة وحدة أول ما يفتح الموقع عشان يبان إنه يتحرك
+function spinOnce(){if(spun||calm)return;wheel(1);if(!WH.on)return;spun=true;const x=WH.m.find(x=>x.i==cur);gsap.fromTo(WH,{o:x.c-WH.T},{o:x.c,duration:1.7,delay:.5,ease:'power2.inOut',onUpdate:turn})}
 const vis=e=>e&&[...e.querySelectorAll('.ar,.en')].find(x=>x.offsetWidth);
 function mark(){
  CH.forEach((g,i)=>g.forEach(e=>e.classList.toggle('cur',i==cur)));
- [...nv.children].forEach((b,i)=>{b.hidden=!open(i);b.setAttribute('aria-current',i==cur);if(i==cur){const x=b.getBoundingClientRect(),n=nv.getBoundingClientRect();nv.scrollBy({left:x.left+x.width/2-n.left-n.width/2,behavior:calm?'auto':'smooth'})}});
+ [...nv.children].forEach((b,i)=>{b.hidden=!open(i);b.setAttribute('aria-current',i==cur)});wheel();
  const j=near(cur,1);hop.dataset.i=j;hop.querySelector('.hx').innerHTML=`<small>${j?T('القسم التالي','Next section'):T('ارجع للبداية','Back to start')}</small><b>${T(...N[j])}</b>`;
 }
 // بطاقات القسم الظاهرة على الشاشة تنرص وحدة ورا الثانية مثل البلاط
 function enter(){
+ spinOnce();
  const h=innerHeight,g=CH[cur],q=g.flatMap(e=>[...e.querySelectorAll('.tile,.card,.slot,.list li')]).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.top<h}),t=g[0].querySelector('h2.st,#book h2');
  if(calm)return;
  q.forEach(e=>e.style.transition='none');
@@ -143,7 +158,18 @@ sk.onclick=skip;
 const lg=$('.logo');lg.innerHTML=`<button type="button" title="شغّل البرومو Replay intro">${lg.innerHTML}</button>`;lg.firstChild.onclick=promo;
 
 /* ---------- التنقل ---------- */
-nv.onclick=e=>{const b=e.target.closest('button');b&&go(+b.dataset.i,b)};
+let dr=null,mv=false;
+nv.onclick=e=>{if(mv){mv=false;return}const b=e.target.closest('button');b&&go(+b.dataset.i,b)};
+nv.addEventListener('pointerdown',e=>{mv=false;if(!WH.on||tl)return;gsap.killTweensOf(WH,'o');dr={x:e.clientX,o:WH.o,v:0,px:e.clientX,t:e.timeStamp,id:e.pointerId}});
+addEventListener('pointermove',e=>{if(!dr||e.pointerId!=dr.id)return;const d=e.clientX-dr.x;if(!mv&&Math.abs(d)<7)return;mv=true;const k=root.dir=='rtl'?1:-1,dt=Math.max(1,e.timeStamp-dr.t);dr.v=dr.v*.6+(e.clientX-dr.px)/dt*.4;dr.px=e.clientX;dr.t=e.timeStamp;WH.o=dr.o+d*k;turn()});
+const letGo=e=>{if(!dr||e.pointerId!=dr.id)return;const q=dr;dr=null;if(!mv){spinTo(cur);return}
+ const k=root.dir=='rtl'?1:-1,v=e.timeStamp-q.t>90?0:q.v,to=WH.o+Math.max(-120,Math.min(120,v*110))*k,x=WH.m.reduce((a,b)=>Math.abs(wrap(b.c-to))<Math.abs(wrap(a.c-to))?b:a);
+ setTimeout(()=>mv=false,60);if(e.type=='pointercancel'||x.i==cur){spinTo(cur);return}
+ if(calm){spinTo(x.i,0);go(x.i,x.b);return}
+ gsap.to(WH,{o:to+wrap(x.c-to),duration:.4,ease:'power3.out',onUpdate:turn,onComplete:()=>go(x.i,x.b)})};
+addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);
+nv.addEventListener('focusin',e=>{const b=e.target.closest('button');b&&WH.on&&!dr&&b.matches(':focus-visible')&&spinTo(+b.dataset.i,.3)});
+addEventListener('resize',()=>wheel(1));new MutationObserver(()=>wheel(1)).observe(root,{attributes:true,attributeFilter:['lang','dir']});document.fonts&&document.fonts.ready.then(()=>spun||wheel(1));
 hop.onclick=()=>go(+hop.dataset.i,hop.querySelector('b'));
 $('#bk').onclick=e=>{e.preventDefault();go(CH.length-1,e.currentTarget)};
 $('#pills').addEventListener('click',e=>{if(!e.target.closest('button'))return;if(!open(cur)){show(near(cur,1));enter()}else mark()});

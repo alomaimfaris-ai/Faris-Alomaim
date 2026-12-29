@@ -19,6 +19,10 @@ html.intro::before{content:"";position:fixed;inset:0;z-index:40;background:var(-
 #nv button{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:none;font-weight:700;font-size:16px;white-space:nowrap}
 @media(hover:hover){#nv button:hover:not([aria-current=true]){background:#23263a}}
 #nv [aria-current=true]{background:var(--orange);color:var(--ink)}
+#nv.whl{width:calc(100% - 24px);max-width:560px;height:54px;overflow:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#nv.whl button{position:absolute;top:5px;left:50%;margin:0;will-change:transform}
+#nv.whl::before,#nv.whl::after{content:"";position:absolute;z-index:1;top:0;bottom:0;width:34px;pointer-events:none}
+#nv.whl::before{left:0;background:linear-gradient(90deg,var(--ink) 20%,rgba(7,8,15,0))}#nv.whl::after{right:0;background:linear-gradient(-90deg,var(--ink) 20%,rgba(7,8,15,0))}
 #nv button:focus-visible{outline-color:var(--orange);outline-offset:-3px}
 @media(max-width:860px){.ch header{position:static}}
 #fx{position:fixed;inset:0;overflow:hidden;z-index:41;touch-action:none}
