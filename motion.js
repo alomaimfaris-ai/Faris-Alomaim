@@ -16,13 +16,27 @@ const Q=[
 [['4 مسابقات','4 competitions'],['الأول في EY والرابع في KPMG وأروى ومن أفضل 6 في العنود','1st at EY and 4th with KPMG and Arawa and top 6 at AlAnoud'],'p-ey.webp'],
 [['7 قمم','7 summits'],['هدفي الشخصي أتسلقها كلها','My personal goal is to climb them all'],'metal.webp']];
 // أسماء الأقسام في شريط التنقل وشاشة الانتقال، بنفس ترتيبها في الصفحة
-const N=[['الرئيسية','Home'],['الخبرات','Experience'],['المنتجات','Products'],['الإلقاء','Speaking'],['القيادة والفعاليات','Leadership and events'],['المسابقات','Competitions'],['مقالاتي','Articles'],['الشهادات','Certifications'],['تواصل معي','Contact']];
+const N=[['الرئيسية','Home'],['الخبرات','Experience'],['المشاريع','Projects'],['الإلقاء والكتابة','Speaking and writing'],['القيادة','Leadership'],['تواصل معي','Contact']];
+
+/* ---------- المسمى الوظيفي يتبدل تحت الاسم ---------- */
+const RL=[['مطور أعمال','Business developer','y'],['محلل أعمال','Business analyst','w'],['مدير منتجات','Product manager','p'],['مدير مشاريع تقنية','Tech project manager','o']],rl=$('#rl');
+rl.innerHTML=`<span class="sr">${T(RL.map(x=>x[0]).join('، '),RL.map(x=>x[1]).join(', '))}</span><span class="rb" aria-hidden="true">${RL.map(x=>`<b class="r${x[2]}">${T(x[0],x[1])}</b>`).join('')}</span>`;
+{const b=[...rl.querySelectorAll('b')],box=rl.querySelector('.rb');let k=0;
+ const size=t=>{const w=b[k].offsetWidth;w&&gsap.to(box,{width:w,duration:calm?0:t,ease:'expo.out',overwrite:'auto'})};
+ b.forEach((e,i)=>gsap.set(e,{yPercent:i?110:0,autoAlpha:i?0:1}));
+ const step=()=>{if(document.hidden)return;const a=b[k];k=(k+1)%b.length;const n=b[k];
+  if(calm){gsap.set(a,{autoAlpha:0});gsap.set(n,{yPercent:0,autoAlpha:1})}
+  else{gsap.to(a,{yPercent:-110,duration:.5,ease:'expo.inOut',onComplete:()=>gsap.set(a,{autoAlpha:0})});gsap.fromTo(n,{yPercent:110,autoAlpha:1},{yPercent:0,duration:.5,ease:'expo.inOut'})}
+  size(.5)};
+ size(0);document.fonts&&document.fonts.ready.then(()=>size(0));new MutationObserver(()=>size(0)).observe(root,{attributes:true,attributeFilter:['lang']});setInterval(step,calm?4000:2400)}
 
 /* ---------- الأقسام ---------- */
-const CH=[[$('#top'),$('#orgs')],...$$('#secs>.sec').map(e=>[e]),[$('#book'),$('#out')]];
+// كل قسم في الشريط يجمع أقسام متقاربة: الخبرات والشهادات، المنتجات والمسابقات، الإلقاء والمقالات
+const Z=$$('#secs>.sec'),CH=[[$('#top'),$('#orgs')],[Z[0],Z[1]],[Z[2],Z[3]],[Z[4],Z[5]],[Z[6]],[$('#book'),$('#out')]];
+const top1=i=>CH[i].find(e=>!e.hidden)||CH[i][0];
 CH.forEach((g,i)=>g.forEach(e=>e.dataset.ch=i));
-const col=i=>i==0?'k':i==CH.length-1?'w':['w','y','k','p'].find(c=>CH[i][0].classList.contains(c));
-const open=i=>!CH[i][0].hidden;
+const col=i=>i==0?'k':i==CH.length-1?'w':['w','y','k','p'].find(c=>top1(i).classList.contains(c));
+const open=i=>CH[i].some(e=>!e.hidden);
 const near=(i,d)=>{for(let n=1;n<=CH.length;n++){const j=(i+d*n+CH.length*n)%CH.length;if(open(j))return j}return 0};
 const nv=document.createElement('nav');nv.id='nv';nv.setAttribute('aria-label','الأقسام Sections');nv.innerHTML=N.map((n,i)=>`<button type="button" data-i="${i}">${T(...n)}</button>`).join('');
 const hop=document.createElement('button');hop.id='hop';hop.type='button';hop.innerHTML='<span class="hx"></span>';window.Metal&&Metal(hop,.9);
@@ -50,7 +64,7 @@ function mark(){
 // بطاقات القسم الظاهرة على الشاشة تنرص وحدة ورا الثانية مثل البلاط
 function enter(){
  spinOnce();
- const h=innerHeight,g=CH[cur],q=g.flatMap(e=>[...e.querySelectorAll('.tile,.card,.slot,.list li')]).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.top<h}),t=g[0].querySelector('h2.st,#book h2');
+ const h=innerHeight,g=CH[cur],q=g.flatMap(e=>[...e.querySelectorAll('.tile,.card,.slot,.list li')]).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.top<h}),t=top1(cur).querySelector('h2.st,#book h2');
  if(calm)return;
  q.forEach(e=>e.style.transition='none');
  if(t)gsap.from(t,{y:40,autoAlpha:0,duration:.5,ease:'expo.out',clearProps:'all'});
@@ -135,12 +149,12 @@ function go(to,src){
  const p0=r&&r.bottom>0&&r.top<H?dotOf(sp):{x:W/2,y:H/2,d:20},b=col(to),c=pick('k',b),q=ball(c,1),lb=el('lb',{color:on(c),zIndex:2},N[to][L]);
  fit(lb,W*.84,Math.min(230,H*.32));gsap.set(lb,{left:(W-lb.offsetWidth)/2,top:(H-lb.offsetHeight)/2});
  const p=dotOf(lb),pa=patch(p,c),e=ball(b,4),g=[lb,pa].filter(Boolean),s0=Math.max(p0.d,7)/BIG;gsap.set([...g,e],{autoAlpha:0});gsap.set(q,{x:p0.x,y:p0.y,scale:s0});
- tl=gsap.timeline({onComplete:done});
+ tl=gsap.timeline({onComplete:done});tl.timeScale(1.45);
  tl.to(q,{y:p0.y-34,scale:s0*1.8,duration:.13,ease:'power2.out'},0).to(q,{y:p0.y,scale:s0*1.4,duration:.09,ease:'power2.in'},.13).to(q,{scale:cover(p0.x,p0.y),duration:.34,ease:'expo.in'},.22)
   .set(g,{autoAlpha:1},.56).from(g,{y:H*.12,duration:.3,ease:'expo.out'},.56);
  drop(e,p,.56,m>0?W*.8:W*.2,.5);
  tl.call(()=>show(to),null,.8).to(e,{scale:p.d/BIG*.55,duration:.08},1.14).to(e,{scale:cover(p.x,p.y),duration:.36,ease:'expo.in'},1.22)
-  .call(()=>{fx.style.visibility='hidden';enter();const h=CH[cur][0].querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},null,1.59);
+  .call(()=>{fx.style.visibility='hidden';enter();const h=top1(cur).querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},null,1.59);
 }
 
 /* ---------- تشغيل البرومو: مرة في الزيارة، وضغطة الاسم تعيده ---------- */
@@ -185,8 +199,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape')skip();if(tl||e.repeat||$('dia
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth==w0)return;w0=innerWidth;if(!sk.hidden)skip();else if(tl){tl.progress(1)}});
 
 mark();
-let seen=calm;try{seen=seen||sessionStorage.getItem('intro')}catch(e){}
+let seen=calm||/^#(mentor|taheelik)$/.test(location.hash);try{seen=seen||sessionStorage.getItem('intro')}catch(e){}
 if(seen)root.classList.remove('intro');
 else Promise.race([Promise.all([document.fonts.load('700 40px "thmanyah sans"','فارس'),...Q.map(q=>{const i=new Image;i.src=I(q[2]);return i.decode().catch(()=>{})})]),new Promise(r=>setTimeout(r,3500))]).then(promo);
-window.MO={go,promo,skip,get tl(){return tl},get cur(){return cur}};
+window.MO={go,promo,skip,show,get tl(){return tl},get cur(){return cur}};
 })();

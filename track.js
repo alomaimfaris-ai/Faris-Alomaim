@@ -4,8 +4,11 @@ const OFF='no_track',off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e
 const send=(n,p)=>{if(!off())window.datacub?.track(n,p)};
 const stop=()=>{try{window.datacub?.consent?.revoke?.()}catch(e){}};
 if(off())addEventListener('DOMContentLoaded',stop);
-const SEC=['home','experience','products','speaking','leadership_events','competitions','articles','certifications','contact'];
+const SEC=['home','experience','projects','speaking_writing','leadership','contact'];
 const lang=()=>document.documentElement.lang;
+// اللي يدخل من الباركود ينحسب، وبعدها يرجع الرابط نظيف
+if(/[?&]qr\b/.test(location.search))addEventListener('load',()=>{send('qr_opened',{lang:lang()});setTimeout(()=>history.replaceState(null,'',location.pathname+location.hash),1500)});
+addEventListener('interest',e=>send('interest_registered',{product:e.detail}));
 // كل قسم ينحسب مرة وحدة في الزيارة
 const seen=new Set(),nv=document.querySelector('#nv');
 if(nv)new MutationObserver(()=>{const i=[...nv.children].findIndex(b=>b.getAttribute('aria-current')==='true');if(i>0&&!seen.has(i)){seen.add(i);send('section_viewed',{section:SEC[i],lang:lang()})}}).observe(nv,{subtree:true,attributes:true,attributeFilter:['aria-current']});
