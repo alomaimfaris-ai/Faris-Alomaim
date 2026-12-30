@@ -110,3 +110,4 @@ html[lang=en] .sec.k .mtl{-webkit-mask-image:linear-gradient(to right,transparen
 .ch #secs .cards::-webkit-scrollbar{display:none}
 .ch #secs .cards:has(.card:not([hidden])~.card:not([hidden]))>.card{flex:0 0 84%;scroll-snap-align:start;padding:22px}
 }
+.p .card.w .btn,.p .card.y .btn{background:var(--ink);color:var(--cream)}
