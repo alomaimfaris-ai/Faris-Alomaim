@@ -149,7 +149,7 @@ function go(to,src){
  const p0=r&&r.bottom>0&&r.top<H?dotOf(sp):{x:W/2,y:H/2,d:20},b=col(to),c=pick('k',b),q=ball(c,1),lb=el('lb',{color:on(c),zIndex:2},N[to][L]);
  fit(lb,W*.84,Math.min(230,H*.32));gsap.set(lb,{left:(W-lb.offsetWidth)/2,top:(H-lb.offsetHeight)/2});
  const p=dotOf(lb),pa=patch(p,c),e=ball(b,4),g=[lb,pa].filter(Boolean),s0=Math.max(p0.d,7)/BIG;gsap.set([...g,e],{autoAlpha:0});gsap.set(q,{x:p0.x,y:p0.y,scale:s0});
- tl=gsap.timeline({onComplete:done});tl.timeScale(1.45);
+ tl=gsap.timeline({onComplete:done});
  tl.to(q,{y:p0.y-34,scale:s0*1.8,duration:.13,ease:'power2.out'},0).to(q,{y:p0.y,scale:s0*1.4,duration:.09,ease:'power2.in'},.13).to(q,{scale:cover(p0.x,p0.y),duration:.34,ease:'expo.in'},.22)
   .set(g,{autoAlpha:1},.56).from(g,{y:H*.12,duration:.3,ease:'expo.out'},.56);
  drop(e,p,.56,m>0?W*.8:W*.2,.5);
